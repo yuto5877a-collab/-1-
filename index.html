@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>メシ決め神経衰弱 🍜</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <header class="app-header">
+    <h1>🍜 メシ決め神経衰弱</h1>
+    <p class="tagline">「今日何食べる？」を、ゲームで楽しく決めよう。<br>もう「なんでもいい」とは言わせない。</p>
+  </header>
+
+  <main id="app">
+
+    <!-- ステップ表示 -->
+    <nav class="steps" id="steps">
+      <span class="step" data-step="pool">①店</span>
+      <span class="step" data-step="players">②人</span>
+      <span class="step" data-step="vote">③投票</span>
+      <span class="step" data-step="order">④順番</span>
+      <span class="step" data-step="game">⑤勝負</span>
+    </nav>
+
+    <!-- ===== タイトル ===== -->
+    <section class="screen active" id="screen-title">
+      <div class="card-panel">
+        <div class="hero-emoji">🍱🍜🍣🍛</div>
+        <h2>昼飯、ゲームで決めようぜ。</h2>
+        <p class="lead">
+          みんなで行きたい店を選んで、神経衰弱でペアが揃った店に決定！<br>
+          行きたい人が多い店ほど、揃いやすい仕組みです。
+        </p>
+        <button class="btn btn-primary btn-lg" id="start-btn">はじめる</button>
+        <details class="how">
+          <summary>遊び方</summary>
+          <ol>
+            <li>よく行く店を登録する</li>
+            <li>参加メンバーの名前を入れる</li>
+            <li>各自こっそり行きたい店を1つ選ぶ</li>
+            <li>順番にカードをめくる。ペアが揃った店に決定！</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== ① 店プール登録 ===== -->
+    <section class="screen" id="screen-pool">
+      <div class="card-panel">
+        <h2>① お店を登録</h2>
+        <p class="lead">いつも候補に挙がる店を入れておこう（2店以上）。</p>
+        <form id="pool-form" class="inline-form">
+          <input type="text" id="store-input" placeholder="例）二郎、回転寿司、ラーメン…" maxlength="20" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">追加</button>
+        </form>
+        <ul class="chip-list" id="store-list"></ul>
+        <div class="nav-row">
+          <button class="btn btn-ghost" data-back="title">← 戻る</button>
+          <button class="btn btn-primary" id="pool-next" disabled>次へ：メンバー登録 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ② 参加者登録 ===== -->
+    <section class="screen" id="screen-players">
+      <div class="card-panel">
+        <h2>② メンバーを登録</h2>
+        <p class="lead">今日いっしょに行くメンバーの名前を入れよう（1人以上）。</p>
+        <form id="player-form" class="inline-form">
+          <input type="text" id="player-input" placeholder="例）村田、和泉、田中…" maxlength="12" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">追加</button>
+        </form>
+        <ul class="chip-list" id="player-list"></ul>
+        <div class="nav-row">
+          <button class="btn btn-ghost" data-back="pool">← 戻る</button>
+          <button class="btn btn-primary" id="players-next" disabled>次へ：投票 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ③ 投票（各自が店を選ぶ） ===== -->
+    <section class="screen" id="screen-vote">
+      <div class="card-panel">
+        <h2>③ こっそり投票</h2>
+        <p class="vote-progress" id="vote-progress"></p>
+        <div class="vote-turn" id="vote-turn"></div>
+        <p class="lead">他の人に見られないように、行きたい店を1つ選んでね。<br>選んだ店は秘密！</p>
+        <div class="store-choices" id="store-choices"></div>
+      </div>
+    </section>
+
+    <!-- ===== ④ 順番決定 ===== -->
+    <section class="screen" id="screen-order">
+      <div class="card-panel">
+        <h2>④ めくる順番</h2>
+        <p class="lead">投票が完了！　めくる順番をランダムに決めよう。</p>
+        <button class="btn btn-primary btn-lg" id="reveal-order-btn">🎲 順番を見る</button>
+        <ol class="order-list" id="order-list"></ol>
+        <div class="nav-row" id="order-nav" hidden>
+          <button class="btn btn-primary btn-lg" id="order-next">勝負スタート →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ⑤ 神経衰弱 ===== -->
+    <section class="screen" id="screen-game">
+      <div class="game-top">
+        <div class="now-turn" id="now-turn"></div>
+        <button class="btn btn-ghost btn-sm" id="show-order-btn">順番を見る</button>
+      </div>
+      <p class="game-hint">裏返しのカードを2枚めくろう。ペアが揃えばその店に決定！</p>
+      <div class="board" id="board"></div>
+    </section>
+
+  </main>
+
+  <!-- ===== 結果モーダル ===== -->
+  <div class="modal" id="result-modal" hidden>
+    <div class="modal-box">
+      <div class="result-emoji" id="result-emoji">🎉</div>
+      <p class="result-label">今日のお店は…</p>
+      <h2 class="result-store" id="result-store"></h2>
+      <p class="result-sub" id="result-sub"></p>
+      <button class="btn btn-primary btn-lg" id="play-again">もう一度あそぶ</button>
+    </div>
+  </div>
+
+  <!-- ===== 順番ポップアップ ===== -->
+  <div class="modal" id="order-modal" hidden>
+    <div class="modal-box">
+      <h2>めくる順番</h2>
+      <ol class="order-list" id="order-list-modal"></ol>
+      <button class="btn btn-primary" id="close-order-modal">とじる</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <footer class="app-footer">課題曲テーマ：今日何食べる？を楽しくするアプリ ／ 設計：村田</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
